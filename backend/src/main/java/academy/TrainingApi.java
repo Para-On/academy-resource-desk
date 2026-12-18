@@ -13,28 +13,37 @@ class TrainingApi {
     private final TrackStore store;
     TrainingApi(JdbcTemplate db, TrackStore store) { this.db = db; this.store = store; }
 
+    // Supplied lookup for directory forms and filters.
+    @GetMapping("/departments")
+    Object departments(@SessionAttribute Actor actor) {
+        return Rows.camel(db.queryForList("select id,name from departments order by name"));
+    }
+
     @GetMapping("/employees")
     Object list(@SessionAttribute Actor actor, @RequestParam(defaultValue="") String q) {
-        // T10: implement the scoped filters and paging in the directory repository.
+        // T10: implement the scoped filters with the supplied Paging.page helper.
         throw Problem.exercise("T10");
     }
 
+    /** Supplied request DTO for T09. Validation and normalization are yours. */
+    record EmployeeInput(String code, String fullName, String email, Long departmentId) {}
+
     @PostMapping("/employees")
-    Object create(@SessionAttribute Actor actor, @RequestBody Map<String,Object> body) {
-        actor.require("admin");
+    @Allow("admin")
+    Object create(@SessionAttribute Actor actor, @RequestBody EmployeeInput body) {
         throw Problem.exercise("T09");
     }
 
     @GetMapping("/employees/{id}")
     Object detail(@SessionAttribute Actor actor, @PathVariable long id) {
         store.allowRead(actor,id);
-        return store.row("select * from employees where id=?",id);
+        return Rows.camel(store.row("select * from employees where id=?",id));
     }
 
     @PutMapping("/employees/{id}")
+    @Allow("admin")
     @Transactional
     Object edit(@SessionAttribute Actor actor, @PathVariable long id, @RequestBody TrackStore.Edit input) {
-        actor.require("admin");
         store.row("select id from employees where id=? for update",id);
         store.edit(id,input);
         store.audit(actor,"employees",id,"EDIT",0);
@@ -42,10 +51,10 @@ class TrainingApi {
     }
 
     @DeleteMapping("/employees/{id}")
+    @Allow("admin")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional
     void deactivate(@SessionAttribute Actor actor, @PathVariable long id) {
-        actor.require("admin");
         var old=store.row("select active from employees where id=? for update",id);
         if ("0".equals(old.get("active").toString()) || Boolean.FALSE.equals(old.get("active"))) return;
         store.checkDeactivation(id);
@@ -54,31 +63,37 @@ class TrainingApi {
     }
 
     @GetMapping("/resources")
-    Object related(@SessionAttribute Actor actor) {
-        if ("resources".equals("routes") && actor.role().equals("employee")) throw new Problem(403,"FORBIDDEN");
-        var items=db.queryForList("select * from resources order by id");
-        return Map.of("items",items,"total",items.size(),"page",0,"size",Math.max(20,items.size()));
+    Object related(@SessionAttribute Actor actor, @RequestParam(defaultValue="") String q,
+            @RequestParam(defaultValue="0") int page, @RequestParam(defaultValue="20") int size) {
+        String like = "%" + q.strip() + "%";
+        return Paging.page(db, "*", "from resources where name like ? or sku like ?", "sku, id",
+                List.of(like, like), page, size);
+    }
+
+    @GetMapping("/resources/{id}")
+    Object relatedDetail(@SessionAttribute Actor actor, @PathVariable long id) {
+        return Rows.camel(store.row("select * from resources where id=?",id));
     }
 
     @PostMapping("/resources")
+    @Allow("admin")
     Object addRelated(@SessionAttribute Actor actor, @RequestBody Map<String,Object> body) {
-        actor.require("admin");
         throw Problem.exercise("T16");
     }
 
     @PutMapping("/resources/{id}")
+    @Allow("admin")
     @Transactional
     Object updateRelated(@SessionAttribute Actor actor, @PathVariable long id, @RequestBody TrackStore.Change input) {
-        actor.require("admin");
         var current=store.row("select * from resources where id=? for update",id);
         store.change(id,current,input);
         store.audit(actor,"resources",id,"EDIT",0);
-        return store.row("select * from resources where id=?",id);
+        return relatedDetail(actor,id);
     }
 
     @PostMapping("/requests")
+    @Allow("employee")
     Object submit(@SessionAttribute Actor actor, @RequestBody Map<String,Object> body) {
-        actor.require("employee");
         throw Problem.exercise("T19");
     }
 
@@ -92,23 +107,24 @@ class TrainingApi {
     @Transactional
     Object decide(@SessionAttribute Actor actor, @PathVariable long id) {
         // T23: add and test a server role check here before enabling the action.
-        // T20: obtain store.lockOpen(id), validate eligibility and invoke the writer.
+        // T20: lock with store.lockOpen(id) and store.lockStock(...), check eligibility,
+        //      then call store.writeDecision(lockedRequest, actor).
         throw Problem.exercise("T20");
     }
 
     record NoteInput(String reason) {}
     @PostMapping("/requests/{id}/reject")
+    @Allow("manager")
     @Transactional
     Object other(@SessionAttribute Actor actor, @PathVariable long id, @RequestBody NoteInput input) {
-        actor.require("manager");
         store.other(id, actor, input.reason());
         store.audit(actor,"requests",id,"REJECTED",0);
-        return store.row("select * from requests where id=?",id);
+        return Rows.camel(store.row("select * from requests where id=?",id));
     }
 
     @GetMapping("/events")
+    @Allow({"admin","auditor"})
     Object events(@SessionAttribute Actor actor) {
-        if (!Set.of("admin","auditor").contains(actor.role())) throw new Problem(403,"FORBIDDEN");
-        return db.queryForList("select * from events order by occurred_at desc,id desc limit 100");
+        return Rows.camel(db.queryForList("select * from events order by occurred_at desc,id desc limit 100"));
     }
 }

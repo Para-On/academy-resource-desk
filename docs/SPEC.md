@@ -7,7 +7,7 @@ An employee needs two monitors for a project. They should know what is available
 
 ## What you inherit and what you change
 
-The future starter supplies sign-in, company selection for test accounts, schema routing, an authenticated user, a department lookup, navigation, shared forms and basic list components. It also supplies test runners and a sample read-only module. Build the directory, inventory and approval flow in stages. Use the supplied checkpoint if a later ticket assumes work you have not finished. Record the gap.
+The starter supplies sign-in, company selection for test accounts, schema routing, an authenticated user, a department lookup, navigation, shared forms and basic list components. It also supplies test runners and a sample read-only module. Build the directory, inventory and approval flow in stages. If a later ticket assumes work you have not finished, ask your mentor for the checkpoint for that day. Record the gap.
 
 The core release tracks whole units, one resource per request. Procurement, payment, email, attachments, reservations, returns and multi-step approvals are outside the core release. A separately issued capstone can extend one rule.
 
