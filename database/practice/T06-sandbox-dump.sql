@@ -69,7 +69,7 @@ CREATE TABLE `resources` (
 
 LOCK TABLES `resources` WRITE;
 /*!40000 ALTER TABLE `resources` DISABLE KEYS */;
-INSERT INTO `resources` VALUES (101,'MON','Monitor',3,-1),(102,'HUB','USB Hub',0,0),(103,'KEY','Keyboard',10,10);
+INSERT INTO `resources` VALUES (101,'MON','Monitor',3,3),(102,'HUB','USB Hub',0,0),(103,'KEY','Keyboard',10,8);
 /*!40000 ALTER TABLE `resources` ENABLE KEYS */;
 UNLOCK TABLES;
 DROP TABLE IF EXISTS `requests`;
@@ -98,7 +98,7 @@ CREATE TABLE `requests` (
 
 LOCK TABLES `requests` WRITE;
 /*!40000 ALTER TABLE `requests` DISABLE KEYS */;
-INSERT INTO `requests` (`id`, `employee_id`, `resource_id`, `quantity`, `purpose`, `status`, `submitted_at`, `decided_at`, `decided_by`, `reason`) VALUES (1,11,101,1,'Second screen','PENDING','2026-12-18 03:12:11.439886',NULL,NULL,NULL),(2,12,103,2,'New starters','APPROVED','2026-12-18 03:12:11.439886',NULL,NULL,NULL),(3,11,103,1,'Spare','REJECTED','2026-12-18 03:12:11.439886',NULL,NULL,NULL);
+INSERT INTO `requests` (`id`, `employee_id`, `resource_id`, `quantity`, `purpose`, `status`, `submitted_at`, `decided_at`, `decided_by`, `reason`) VALUES (1,11,101,1,'Second screen','PENDING','2026-06-15 01:00:00.000000',NULL,NULL,NULL),(2,12,103,2,'New starters','APPROVED','2026-06-15 01:05:00.000000','2026-06-15 02:00:00.000000',21,NULL),(3,11,103,1,'Spare','REJECTED','2026-06-15 01:10:00.000000','2026-06-15 02:05:00.000000',21,'Not needed this quarter');
 /*!40000 ALTER TABLE `requests` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
