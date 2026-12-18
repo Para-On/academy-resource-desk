@@ -37,7 +37,7 @@ On Windows use `mvnw.cmd` in place of `./mvnw`. Open http://127.0.0.1:5211. Pick
 
 ## What to build
 
-Validate an integer from one through available stock. Group pending units by SKU. Enforce a nonnegative opening count and normalized SKU uniqueness. Validate quantity against availability. Approve a pending request only when enough units remain. Invoke the supplied atomic deduction.
+Validate an integer from one through available stock. Group pending units by SKU. Enforce a nonnegative opening count and normalized SKU uniqueness. Validate quantity against availability. Approve a pending request only when enough units remain, then call the supplied writer.
 
 **Check your result** • Stock 3 and two approvals for 2 leave 1 unit and one approval.
 

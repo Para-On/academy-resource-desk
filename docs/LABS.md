@@ -198,7 +198,7 @@ Validate quantity against availability. Complete this validation in the scaffold
 
 ### T20 • Decide a pending request
 
-Approve a pending request only when enough units remain. Invoke the supplied atomic deduction. The supplied writer only writes: lock the record, check the rule and refuse before you call it. Wire one existing UI control. Add one success and one refusal assertion. Remove @Disabled from the prepared race and rollback checks in DecisionChecksTest, run them and demonstrate the supplied secondary action.
+Approve a pending request only when enough units remain. Lock the request and its stock, refuse with 409 INSUFFICIENT_STOCK when too few units remain, then call the supplied writer. It only writes the deduction, the decision and the event. Wire one existing UI control. Add one success and one refusal assertion. Remove @Disabled from the prepared race and rollback checks in DecisionChecksTest, run them and demonstrate the supplied secondary action.
 
 **Acceptance** • AC09–11. Stock 3 and two approvals for 2 leave 1 unit and one approval. Explain the atomic boundary and verify no partial write on failure. Stock writer, duplicate-pair constraint and decline action. These helpers are provided.
 
