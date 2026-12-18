@@ -18,7 +18,7 @@ Work alone for 120 minutes. Trace a loop, write a validator and summarize quanti
 
 ### T02 • Open a first pull request
 
-Clone and run the supplied app. In docs/setup- document a verified startup check and recovery from one local error.
+Clone and run the supplied app. In docs/setup-notes.md, document a verified startup check and recovery from one local error.
 
 **Acceptance** • Both services respond. Branch starts from main. Diff contains only the intended note and no local config. Request one review.
 
@@ -30,7 +30,7 @@ Clone and run the supplied app. In docs/setup- document a verified startup check
 
 ### T03 • Resolve two edits and recover work
 
-Pair on a practice remote. Branch from main, stash a local edit, sync, preserve both edits in one conflict, then revert a seeded shared mistake. Explain the PR. Watch a personal rebase demonstration.
+Pair on a disposable practice remote: run scripts/practice-remote.sh, one author per clone. Branch from main, stash a local edit, sync, preserve both edits in one conflict, then revert a seeded shared mistake. Explain the PR. Watch a personal rebase demonstration.
 
 **Acceptance** • Status is clean. Both authors’ changes survive, the mistake has a new revert commit and no shared history was rewritten.
 
@@ -50,7 +50,7 @@ Validate an integer from one through available stock. Group pending units by SKU
 
 ### T05 • Design the company database
 
-Diagram the RD model. Write scratch DDL for the department lookup and employee directory only. Use the prepared relationship and workflow fixtures.
+Diagram the RD model. Write scratch DDL for the department lookup and employee directory only. Then run database/practice/T05-relationship-fixtures.sql for the prepared relationship and workflow fixtures.
 
 **Acceptance** • Build from empty. Show primary and unique keys, reject one duplicate and an invalid reference using the relationship fixture where needed.
 
@@ -58,7 +58,7 @@ Diagram the RD model. Write scratch DDL for the department lookup and employee d
 
 ### T06 • Prove reporting and rollback
 
-Join the directory to its lookup. Count active records including an empty group. Use the supplied current-membership view if needed. Update and roll back. Restore a provided dump in a separate sandbox.
+Join the directory to its lookup. Count active records including an empty group. Update and roll back. Restore database/practice/T06-sandbox-dump.sql into the sandbox catalog.
 
 **Acceptance** • Add one empty group. Verify it appears with zero, compare the rollback value and a restored count. Complex reports and query plans are practice only.
 
@@ -70,7 +70,7 @@ Join the directory to its lookup. Count active records including an empty group.
 
 ### T07 • Migrate employee records
 
-Write one Flyway migration for the employee table and map the JPA entity. Use existing lookup and relationship helpers. Verify fresh and populated starts.
+Write one additive migration, V3, that creates a new practice_directory table shaped like the employee table, and map a JPA entity to it. Do not recreate or alter the reference employee table and do not edit V1 or V2. Verify fresh and populated starts. From T09 your handlers map the reference employee table the same way. If startup fails, follow "When something breaks" in the README.
 
 **Acceptance** • Second startup applies nothing. Existing fixtures are preserved. Demonstrate one repository read and explain the key.
 
@@ -98,7 +98,7 @@ Complete create and list handlers with the provided DTO and error mapper. Exerci
 
 ### T10 • Filter employees independently
 
-Extend the employee query with q and departmentId. Use supplied paging and test records. Explain filter placement.
+Extend the employee query with q and departmentId. Use the supplied Paging.page helper and test records. Explain filter placement.
 
 **Acceptance** • AC04. Both filters together narrow the result. Verify blank search and a page beyond the end.
 
@@ -170,7 +170,7 @@ Finish one resource create path in the provided form and API. Add one constraint
 
 ### T17 • Test stock boundaries
 
-Write one parameterized unit test and one database-backed API test of the resource rules. Use the prepared fixture builders.
+Write one parameterized unit test and one database-backed API test of the resource rules. Use LabData.reset() and the prepared Fixtures builders.
 
 **Acceptance** • AC05–06. Assert both response and stored effect. Run twice from clean data.
 
@@ -178,7 +178,7 @@ Write one parameterized unit test and one database-backed API test of the resour
 
 ### T18 • Detect a UI regression
 
-Write one Vitest interaction and one Playwright create-to-reload script. Use a prepared login and fixture. Catch the supplied behavior change.
+Write one Vitest interaction and one Playwright create-to-reload script. Use signIn and unique from e2e/lab.js. Catch the one-line behavior change your mentor supplies.
 
 **Acceptance** • AC15. Show a meaningful failing assertion and restored pass without fixed sleeps. No extra scripts for unrelated cases.
 
@@ -198,7 +198,7 @@ Validate quantity against availability. Complete this validation in the scaffold
 
 ### T20 • Decide a pending request
 
-Approve a pending request only when enough units remain. Invoke the supplied atomic deduction. Wire one existing UI control. Add one success and one refusal assertion. Run the prepared race and rollback checks and demonstrate the supplied secondary action.
+Approve a pending request only when enough units remain. Invoke the supplied atomic deduction. The supplied writer only writes: lock the record, check the rule and refuse before you call it. Wire one existing UI control. Add one success and one refusal assertion. Remove @Disabled from the prepared race and rollback checks in DecisionChecksTest, run them and demonstrate the supplied secondary action.
 
 **Acceptance** • AC09–11. Stock 3 and two approvals for 2 leave 1 unit and one approval. Explain the atomic boundary and verify no partial write on failure. Stock writer, duplicate-pair constraint and decline action. These helpers are provided.
 
@@ -230,7 +230,7 @@ Make one focused repair per assigned defect. Add a failing regression before eac
 
 ### T23 • Enforce manager actions
 
-Complete one server role guard on the primary action. Exercise the matching supplied UI and full role matrix. Write one allowed and one denied direct API check.
+Complete one server role guard on the primary action. Exercise the matching supplied UI and full role matrix. Enable the prepared role check in DecisionChecksTest and add one allowed direct API check.
 
 **Acceptance** • AC12. Demonstrate all four roles and anonymous access. No unauthorized event or stock write.
 
@@ -250,7 +250,7 @@ Repair one scoped repository query. Add a missing or private record test. Run ex
 
 ### T25 • Review and integrate a pair change
 
-Pair on the supplied queue. One person binds a prepared count, the other binds a filter. Resolve a shared heading conflict, review both changes and correct one seeded CI failure. Obtain mentor approval.
+Pair on the queue your mentor adds to a shared private copy. One person binds a prepared count, the other binds a filter. Resolve a shared heading conflict, review both changes and correct one seeded CI failure. Obtain mentor approval.
 
 **Acceptance** • Count uses the same authorized scope. Both changes survive. Explain the CI failure, correct it and obtain mentor approval.
 
@@ -258,7 +258,7 @@ Pair on the supplied queue. One person binds a prepared count, the other binds a
 
 ### T26 • Rehearse a release and recovery
 
-Operate the supplied release and recovery scripts in a local sandbox. Record image and schema compatibility first. Rotate operator and verifier.
+Operate scripts/release.sh and scripts/recover.sh locally, as the README lab kit describes. Record image and schema compatibility first. Rotate operator and verifier.
 
 **Acceptance** • AC16. Show health, signed-in read, one persisted action and successful recovery with the same data. No cloud deployment.
 

@@ -5,10 +5,10 @@ CREATE TABLE departments(id BIGINT PRIMARY KEY,name VARCHAR(80) UNIQUE NOT NULL)
 CREATE TABLE employees(id BIGINT AUTO_INCREMENT PRIMARY KEY, code VARCHAR(12) UNIQUE NOT NULL,
     full_name VARCHAR(100) NOT NULL, email VARCHAR(160) UNIQUE NOT NULL, active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, department_id BIGINT NOT NULL, FOREIGN KEY(department_id) REFERENCES departments(id));
-CREATE TABLE resources(id BIGINT AUTO_INCREMENT PRIMARY KEY, sku VARCHAR(12) UNIQUE NOT NULL, name VARCHAR(100) NOT NULL,
-    opening_stock INT NOT NULL, available INT NOT NULL, CHECK (available BETWEEN 0 AND opening_stock AND opening_stock BETWEEN 0 AND 9999));
+CREATE TABLE resources(id BIGINT AUTO_INCREMENT PRIMARY KEY, sku VARCHAR(12) NOT NULL, name VARCHAR(100) NOT NULL,
+    opening_stock INT NOT NULL, available INT NOT NULL, CHECK (available <= opening_stock));
 CREATE TABLE requests(id BIGINT AUTO_INCREMENT PRIMARY KEY, employee_id BIGINT NOT NULL, resource_id BIGINT NOT NULL,
     quantity INT NOT NULL CHECK(quantity>0), purpose VARCHAR(200) NOT NULL, status VARCHAR(16) DEFAULT 'PENDING',
     submitted_at TIMESTAMP(6) DEFAULT CURRENT_TIMESTAMP(6), decided_at TIMESTAMP(6) NULL, decided_by INT, reason VARCHAR(200),
-    pending_marker INT AS (IF(status='PENDING',1,NULL)), UNIQUE(employee_id,resource_id,pending_marker),
+    pending_marker INT AS (IF(status='PENDING',1,NULL)), CONSTRAINT pending UNIQUE(employee_id,resource_id,pending_marker),
     FOREIGN KEY(employee_id) REFERENCES employees(id), FOREIGN KEY(resource_id) REFERENCES resources(id));
